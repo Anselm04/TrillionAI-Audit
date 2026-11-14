@@ -60,6 +60,35 @@ function evaluateSourceFiles(projectName:string,files:Map<string,Buffer>,collect
   const envFiles = [...files.keys()].filter(p => /(^|\/)\.env($|\.(?!example|sample|template)[^/]*)/i.test(p));
   findings.push(finding("TVBS-05", "Potential committed environment secrets", envFiles.length ? "fail" : "pass", "high",
     envFiles.length ? "Potential environment configuration files require inspection; their existence does not prove exposure" : "No untemplated .env files detected", envFiles));
+  // High-confidence embedded credential patterns; never store matching secret bytes.
+  // This complements the .env check but cannot prove a repository contains no secrets.
+  const credentialRules: RegExp[] = [
+    /github_pat_[A-Za-z0-9_]{20,}/g,
+    /gh[pousr]_[A-Za-z0-9_]{30,}/g,
+    /sk_(?:live|test)_[A-Za-z0-9]{20,}/g,
+    /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g,
+    /AKIA[0-9A-Z]{16}/g
+  ];
+  const credentials: string[] = [];
+  for (const [filePath, data] of files) {
+    if (credentials.length >= 40) break;
+    // Exclude likely binary files without suppressing plain-text source inspection.
+    if (data.includes(0)) continue;
+    const source = data.toString("utf8");
+    for (const regex of credentialRules) {
+      regex.lastIndex = 0;
+      if (regex.test(source)) {
+        credentials.push(filePath); // Only path, never credential value.
+        break;
+      }
+    }
+  }
+  findings.push(finding("TVBS-11", "High-confidence embedded credential indicators",
+    credentials.length ? "fail" : "pass", "critical",
+    credentials.length
+      ? "Potential secret material detected. Rotate exposed credentials and investigate source history; matching bytes are not included in the report."
+      : "No high-confidence credential pattern matched; this is not a comprehensive secret scan.",
+    credentials));
   for (const id of ["TVBS-06", "TVBS-07", "TVBS-08", "TVBS-09"]) {
     const labels: Record<string,string> = { "TVBS-06":"Functional execution", "TVBS-07":"Authentication and tenant isolation", "TVBS-08":"Dependency vulnerability assessment", "TVBS-09":"Deployment and commercial readiness" };
     findings.push(finding(id, labels[id], "not_assessed", "high", "This offline static collector cannot validate this control without separately executed, trusted tests"));
