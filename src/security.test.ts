@@ -1,6 +1,6 @@
 import test from "node:test";import assert from "node:assert/strict";
 import {randomBytes} from "node:crypto";
-import {mkdtemp,readFile,writeFile,rm} from "node:fs/promises";import {tmpdir} from "node:os";import {join} from "node:path";
+import {mkdtemp,readFile,writeFile,rm,symlink} from "node:fs/promises";import {tmpdir} from "node:os";import {join} from "node:path";
 import {issueToken,authorize,encryptRecord,decryptRecord} from "./security.js";
 import {EvidenceVault} from "./vault.js";
 const key=()=>randomBytes(32);
@@ -28,4 +28,22 @@ test("tenant evidence is encrypted at rest and isolated",async()=>{
   const p=join(root,"tenant_a",id+".json");const env=JSON.parse(await readFile(p,"utf8"));env.tag="tampered";await writeFile(p,JSON.stringify(env));
   await assert.rejects(v.read("tenant_a",id));
  }finally{await rm(root,{recursive:true,force:true})}
+});
+
+test("evidence vault rejects a tenant directory symlink and preserves repeated writes",async()=>{
+ const root=await mkdtemp(join(tmpdir(),"vault-secure-"));
+ const outside=await mkdtemp(join(tmpdir(),"vault-external-"));
+ try{
+  const vault=new EvidenceVault(root,key(),key());
+  await vault.init();
+  await symlink(outside,join(root,"tenant_evil"));
+  await assert.rejects(vault.save("tenant_evil",{data:"no"}),/unsafe/);
+  const first=await vault.save("tenant_safe",{data:"first"});
+  const second=await vault.save("tenant_safe",{data:"second"});
+  assert.notEqual(first,second);
+  assert.deepEqual((await vault.list("tenant_safe")).length,2);
+ }finally{
+  await rm(root,{recursive:true,force:true});
+  await rm(outside,{recursive:true,force:true});
+ }
 });
