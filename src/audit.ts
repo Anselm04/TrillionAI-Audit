@@ -57,7 +57,12 @@ function evaluateSourceFiles(projectName:string,files:Map<string,Buffer>,collect
   const workflows = [...files.keys()].filter(p => p.startsWith(".github/workflows/") && /\.ya?ml$/.test(p));
   findings.push(finding("TVBS-04", "CI workflow presence", workflows.length ? "pass" : "fail", "medium",
     workflows.length ? "Workflow configuration exists; CI execution not verified" : "No GitHub Actions workflow found", workflows));
-  const envFiles = [...files.keys()].filter(p => /(^|\/)\.env($|\.(?!example|sample|template)[^/]*)/i.test(p));
+  const envFiles = [...files.keys()].filter(p => {
+    const filename=p.split("/").at(-1) ?? "";
+    if(!filename.startsWith(".env"))return false;
+    // Allow documented sample manifests; never treat a real .env variant as a sample.
+    return !/(?:^|\.)(?:example|sample|template)$/.test(filename);
+  });
   findings.push(finding("TVBS-05", "Potential committed environment secrets", envFiles.length ? "fail" : "pass", "high",
     envFiles.length ? "Potential environment configuration files require inspection; their existence does not prove exposure" : "No untemplated .env files detected", envFiles));
   // High-confidence embedded credential patterns; never store matching secret bytes.
