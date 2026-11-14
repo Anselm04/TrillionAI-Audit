@@ -34,6 +34,10 @@ export async function auditDirectory(root: string, collectedAt = new Date().toIS
     }
   }
   await walk(root);
+  return evaluateSourceFiles(path.basename(path.resolve(root)), files, collectedAt, skippedLarge, skippedLinks);
+}
+
+function evaluateSourceFiles(projectName:string,files:Map<string,Buffer>,collectedAt:string,skippedLarge:number,skippedLinks:number):AuditReport {
   const evidence: Evidence[] = [...files].map(([p, content]) => ({ path: p, sha256: sha(content), bytes: content.length }))
     .sort((a,b) => a.path.localeCompare(b.path));
   const rootDigest = sha(evidence.map(e => `${e.path}\0${e.sha256}\0${e.bytes}\n`).join(""));
@@ -65,6 +69,28 @@ export async function auditDirectory(root: string, collectedAt = new Date().toIS
   const decision = findings.some(x => x.status === "fail") ? "blocked"
     : findings.some(x => x.status === "not_assessed") ? "incomplete" : "static_checks_passed";
   return { schemaVersion:"1.0", assessmentType:"local-static-source-review",
-    projectName:path.basename(path.resolve(root)), collectedAt, rootDigest, evidence, findings, decision,
+    projectName, collectedAt, rootDigest, evidence, findings, decision,
     limitations:["Internal static assessment; NOT an independent audit or certification","Presence of tests or workflows does NOT prove tests passed","Does not execute untrusted customer code","Files ignored or omitted may contain security problems","Results apply only to files available to the collector at collection time"] };
+}
+
+/**
+ * Runs the same deterministic checks on an in-memory AppForge snapshot.
+ * This is a STATIC review only; it never executes the submitted source.
+ */
+export function auditSourceMap(projectName:string,input:Record<string,string>,collectedAt=new Date().toISOString()):AuditReport {
+ if(!/^[a-zA-Z0-9_.-]{1,100}$/.test(projectName))throw Error("Invalid project name");
+ const entries=Object.entries(input);
+ if(entries.length>MAX_FILES)throw Error("File limit exceeded");
+ let total=0, skippedLarge=0;
+ const files=new Map<string,Buffer>();
+ for(const [name,value] of entries){
+   if(typeof value!=="string"||typeof name!=="string"||name.length>300||name.includes("\\")||name.startsWith("/")||name.split("/").some(part=>!part||part==="."||part===".."))throw Error("Invalid source path");
+   if(name.split("/").some(part=>IGNORE.has(part)))continue;
+   const bytes=Buffer.from(value);
+   total+=bytes.length;
+   if(total>4*1024*1024)throw Error("Total source size limit exceeded");
+   if(bytes.length>MAX_FILE_BYTES){skippedLarge++;continue;}
+   files.set(name,bytes);
+ }
+ return evaluateSourceFiles(projectName,files,collectedAt,skippedLarge,0);
 }
