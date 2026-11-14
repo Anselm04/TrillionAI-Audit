@@ -22,7 +22,7 @@ test("real HTTP: scoped identity, source integrity, evidence persistence, tenant
  const token=(tenantId:string,scope:string)=>issueToken({tenantId,subject:"test-service",scopes:[scope],exp:Math.floor(Date.now()/1000)+180,iss:"trillionai-audit",aud:"audit-api"},key);
  const files={"package.json":"{}"};
  const fileHash=createHash("sha256").update("package.json").update("\0").update("{}").digest("hex");
- const sourceRevision=createHash("sha256").update(`package.json\0${fileHash}\02\01\0`).digest("hex");
+ const sourceRevision=createHash("sha256").update(["package.json",fileHash,"2","1",""].join("\\0")).digest("hex");
  const integrity={version:1,projectId:7,artifactVersion:1,state:"final",fileCount:1,totalBytes:2,sha256:sourceRevision,files:[{path:"package.json",sha256:fileHash,bytes:2,fileVersion:1}]};
  try{
   const noAuth=await fetch(base+"/v1/evidence");assert.equal(noAuth.status,401);
