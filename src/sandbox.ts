@@ -24,7 +24,7 @@ export async function runIsolatedNodeTest(o:RunOptions):Promise<RuntimeResult>{
  if(!info.isDirectory())throw Error("Root must be a directory");
  const timeoutMs=Math.min(Math.max(o.timeoutMs??30000,1000),60000),start=Date.now();
  const name="trillionai-audit-"+randomUUID();
- const args=["run","--rm","--name",name,"--pull=never","--network=none","--read-only","--cap-drop=ALL",
+ const args=["run","--name",name,"--pull=never","--network=none","--read-only","--cap-drop=ALL",
    "--security-opt=no-new-privileges","--pids-limit=64","--cpus=1","--memory=512m",
    "--user=65534:65534","--tmpfs=/tmp:rw,nosuid,noexec,size=16m",
    "--mount",`type=bind,src=${root},dst=/workspace,readonly`,"--workdir=/workspace",
