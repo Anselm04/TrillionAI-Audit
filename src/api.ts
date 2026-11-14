@@ -3,6 +3,7 @@ import {authorize,hexKey,type Claims} from "./security.js";
 import {EvidenceVault} from "./vault.js";
 import type {AuditReport} from "./types.js";
 import {auditSourceMap} from "./audit.js";
+import {verifyAppForgeSource,type AppForgeIntegrity} from "./appforge-integrity.js";
 const PORT=Number(process.env.AUDIT_PORT||"8788");
 const HOST=process.env.AUDIT_HOST||"127.0.0.1";
 const json=(res:ServerResponse,status:number,body:unknown)=>{res.writeHead(status,{"content-type":"application/json","cache-control":"no-store","x-content-type-options":"nosniff","content-security-policy":"default-src 'none'"});res.end(JSON.stringify(body));};
@@ -30,8 +31,10 @@ export function createAuditServer(vault:EvidenceVault,authKey:Buffer){
    let claims:Claims;try{claims=authorize(req.headers.authorization,authKey,scope)}catch{json(res,401,{error:"unauthorized"});return}
    if(req.method==="POST"&&url.pathname==="/v1/audits/static"){
     if(!req.headers["content-type"]?.startsWith("application/json")){json(res,415,{error:"json_required"});return}
-    const input=await body(req,5*1024*1024) as {projectName?:unknown;files?:unknown;sourceRevision?:unknown};
+    const input=await body(req,5*1024*1024) as {projectName?:unknown;files?:unknown;sourceRevision?:unknown;artifactIntegrity?:unknown};
     if(!input||typeof input.projectName!=="string"||!input.files||typeof input.files!=="object"||Array.isArray(input.files)||typeof input.sourceRevision!=="string"||!/^[a-f0-9]{64}$/.test(input.sourceRevision)){json(res,422,{error:"invalid_source_input"});return}
+    const integrity=input.artifactIntegrity as AppForgeIntegrity;
+    if(!verifyAppForgeSource(input.files as Record<string,string>,integrity)||integrity.sha256!==input.sourceRevision){json(res,422,{error:"artifact_integrity_mismatch"});return;}
     const report=auditSourceMap(input.projectName,input.files as Record<string,string>);
     const id=await vault.save(claims.tenantId,{classification:"server_computed_static_review",subject:claims.subject,sourceRevision:input.sourceRevision,report});
     json(res,201,{id,classification:"server_computed_static_review",sourceRevision:input.sourceRevision,report});return;
