@@ -1,0 +1,3 @@
+# AppForge-to-Audit verification contract (design; NOT deployed)
+
+Every build should produce a unique job ID, authenticated tenant ID, immutable source revision and expected test matrix. The audit engine must return statuses `pass`, `fail`, `not_assessed`, `not_applicable` for each control along with evidence references, precise scope and timestamps. AppForge must reject any release claimed verified while required controls fail or remain unassessed. Audit engine service credentials must be distinct from AppForge credentials, and AppForge must NOT write its own verdicts. The integration is not yet implemented. No placeholders should be presented as an operational verification.
