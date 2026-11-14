@@ -8,7 +8,7 @@ export function verifyAppForgeSource(files:Record<string,string>,i:AppForgeInteg
  if(!i||i.version!==1||i.state!=="final"||!Number.isSafeInteger(i.projectId)||i.projectId<1||
  !Number.isSafeInteger(i.artifactVersion)||i.artifactVersion<1||!Array.isArray(i.files)||i.files.length!==Object.keys(files).length||
  i.fileCount!==i.files.length||!/^[a-f0-9]{64}$/.test(i.sha256))return false;
- const sorted=[...i.files].sort((a,b)=>a.path.localeCompare(b.path,"en"));
+ const sorted=[...i.files].sort((a,b)=>a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
  let total=0;
  for(let j=0;j<sorted.length;j++){
   const e=sorted[j];
