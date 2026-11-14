@@ -29,7 +29,7 @@ export class EvidenceVault {
     const base = await realpath(this.root);
     const dir = path.join(base, tenant);
     if (create) {
-      await mkdir(dir, { mode: 0o700 });
+      await mkdir(dir, { recursive: true, mode: 0o700 });
     }
     const stat = await lstat(dir);
     if (
