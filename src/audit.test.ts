@@ -46,3 +46,11 @@ test("static audit explicitly reports unverified runtime checks",()=>{
  assert.equal(report.findings.find(x=>x.controlId==="TVBS-06")?.status,"not_assessed");
  assert.equal(report.decision,"incomplete");
 });
+
+test("environment example suffixes are documentation, real secrets files are flagged",()=>{
+ const sample=auditSourceMap("sample",{"package.json":"{}",".env.appforge.example":"TOKEN=",".env.billing.template":"API_KEY="});
+ assert.equal(sample.findings.find(x=>x.controlId==="TVBS-05")?.status,"pass");
+ const real=auditSourceMap("real",{"package.json":"{}",".env.production":"TOKEN=must-not-leak"});
+ assert.equal(real.findings.find(x=>x.controlId==="TVBS-05")?.status,"fail");
+ assert.equal(JSON.stringify(real).includes("must-not-leak"),false);
+});
