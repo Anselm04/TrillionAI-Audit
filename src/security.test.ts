@@ -10,7 +10,7 @@ test("bearer scope tenant and expiry enforced",()=>{
  assert.equal(authorize("Bearer "+t,k,"evidence:write").tenantId,"tenant_1");
  assert.throws(()=>authorize("Bearer "+t,k,"evidence:read"));
  assert.throws(()=>authorize("Bearer "+t+"x",k,"evidence:write"));
- assert.throws(()=>issueToken({...c,exp:0},k)); // token validity is format-only; expiry checked when consumed
+ assert.throws(()=>authorize("Bearer "+issueToken({...c,exp:0},k),k,"evidence:write"));
 });
 test("encrypted evidence detects tampering",()=>{
  const k=key(),s=key(),v=encryptRecord({secret:"confidential"},k,s);
