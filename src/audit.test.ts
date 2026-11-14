@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { auditDirectory } from "./audit.js";
+import { auditDirectory, auditSourceMap } from "./audit.js";
 test("evidence digest detects source modification and missing checks remain unknown", async () => {
   const root=await mkdtemp(join(tmpdir(),"trillion-audit-"));
   try {
@@ -29,4 +29,20 @@ test("potential env secret file blocks assessment",async()=>{
     assert.equal(result.findings.find(x=>x.controlId==="TVBS-05")?.status,"fail");
     assert.equal(result.decision,"blocked");
   }finally { await rm(root,{recursive:true,force:true}); }
+});
+
+test("embedded credentials fail without disclosing credential contents",()=>{
+ const leaked="github_pat_"+"x".repeat(40);
+ const report=auditSourceMap("secret-project",{"package.json":"{}","src/config.ts":"const token = '"+leaked+"';"});
+ const f=report.findings.find(x=>x.controlId==="TVBS-11");
+ assert.equal(f?.status,"fail");
+ assert.deepEqual(f?.evidencePaths,["src/config.ts"]);
+ assert.equal(report.decision,"blocked");
+ assert.equal(JSON.stringify(report).includes(leaked),false);
+});
+test("static audit explicitly reports unverified runtime checks",()=>{
+ const report=auditSourceMap("project",{"package.json":"{}","package-lock.json":"{}","tests/app.test.ts":"test file",".github/workflows/ci.yml":"name: CI"});
+ assert.equal(report.findings.find(x=>x.controlId==="TVBS-11")?.status,"pass");
+ assert.equal(report.findings.find(x=>x.controlId==="TVBS-06")?.status,"not_assessed");
+ assert.equal(report.decision,"incomplete");
 });
