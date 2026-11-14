@@ -1,42 +1,54 @@
 # TrillionAI Audit
 
-**Private, proprietary engineering verification platform — early foundation, not production-ready.**
+**Private proprietary software verification platform — active engineering development, NOT production-ready.**
 
-TrillionAI Audit is intended to support internal engineering safety checks, mandatory AppForge generated-product verification, a standalone subscription SaaS and future licensed auditor workspaces. It does **not** issue official ISO certifications, SOC 2 opinions or independent audit attestations.
+TrillionAI Audit is designed for (1) TrillionAI internal quality assurance, (2) AppForge source and build verification, (3) standalone audit-readiness subscriptions, and (4) future auditor workspaces. Formal independent audit opinions and accredited certification remain external.
 
-## Current implemented foundation
+## Implemented foundations (engineering branch)
 
-- Offline, read-only Node.js/TypeScript static source collector
-- Deterministic findings for manifests, dependency lockfiles, test-file presence, CI configuration, potential environment-file exposure
-- SHA-256 content digests and reproducible source inventory
-- Explicit **fail**, **pass**, **not_assessed** outcomes and release-ineligible decisions for unassessed mandatory controls
-- Node test suite and GitHub Actions checks
-- AppForge integration contract and architecture notes
+- TypeScript offline static scanner and API endpoint `POST /v1/audits/static`
+- AppForge immutable artifact integrity verification (server recomputes SHA-256 source digest)
+- Short-lived HMAC service bearer tokens with explicit tenant and scope
+- Per-tenant, AES-256-GCM encrypted evidence envelopes and integrity MACs in a LOCAL private file vault
+- Explicit pass/fail/not-assessed control findings, never a fake universal pass
+- Separate local opt-in pinned-image Docker `node --test` execution with resource caps, no network and explicit cleanup; **not remotely callable**
+- Flutter read-only evidence viewer source in `dashboard/`
+- Source and vault tests plus real local HTTP integration tests
+- AppForge integration branch and engineering contract
+- [Reference-library pilot results and source evidence](docs/REFERENCE-LIBRARY-TRIAL-001.md)
 
-**Not yet implemented:** sandboxed runtime testing, cryptographic signatures, immutable external evidence storage, multi-tenant API, Flutter dashboard, live billing, or AppForge integration. Do not present this version as a commercial product or proof of runtime security.
+## NOT yet complete or independently verified
 
-## Local development
+GitHub Actions reports a failure with no executed job steps reported via the connected API. **Do not merge or advertise test success** until actual tests run and pass. A production-grade identity provider, database-backed encrypted vault with independently held append-only checkpoints, hardened isolated worker fleet, rate limiting, audited service credentials, source-safe sandbox, signing key rotation, subscriptions, signed trusted receipt exchange, runtime build verification and operational SLO monitoring are still outstanding.
 
-Requires Node.js 22+.
+Static scanner results are **not** full runtime verification, penetration testing, SOC 2 attestation, ISO certification, or official auditor opinions. The Flutter viewer has not yet passed a verified real Flutter build.
+
+## Development
+
+Node.js 22+ and Flutter SDK when testing the dashboard:
 
 ```bash
 npm install
 npm run typecheck
 npm test
 npm run build
-npm run audit -- /path/to/project /path/outside/project/audit-report.json
+# Offline bounded static check; reports incomplete/failed truthfully:
+npm run audit -- /path/to/project /safe/path/audit-report.json
+# Flutter:
+cd dashboard
+flutter pub get
+flutter analyze
+flutter test
 ```
 
-The audit CLI intentionally exits nonzero for blocked or incomplete decisions. It rejects existing output files rather than overwriting audit history. A file digest protects against unnoticed edits when compared to a trusted previous digest but does not by itself prove source authenticity.
+API operates locally by default. It requires private 32-byte hex values `AUDIT_AUTH_KEY`, `AUDIT_ENCRYPTION_KEY`, `AUDIT_SIGNING_KEY` and optionally `AUDIT_VAULT_DIR`, `AUDIT_PORT` before starting. Don't commit or paste secrets into GitHub. Local service keys require a proper managed key lifecycle before production. All remote access requires a trusted TLS termination and appropriate authentication architecture; never run this prototype open to the internet.
 
-Never run the scanner against a customer source tree without authorisation. The collector does not execute customer code, does not follow symbolic links, and caps input size.
+## Commercial model
 
-## Project directions
+Planning subscription targets USD 39 / 99 / 249 / 699 per month with measured usage ceilings; not a live sales offer or certified profitability calculation. No paid infrastructure was activated for this engineering work.
 
-See [architecture](docs/ARCHITECTURE.md) and the [AppForge integration design](docs/APPFORGE-CONTRACT.md). The target commercial subscription tiers are USD $39 / $99 / $249 / $699 monthly, subject to actual benchmarked costs and validated margins; these are not live checkout prices.
+## Reuse and licence rules
 
-## Security principles
-
-Fail closed, least privilege, complete evidence provenance, independent external assurance for official certifications, no fake passed tests, no silent audit overrides, no paid infrastructure until explicitly approved.
+All source reference repositories remain separated. The source snapshots inform original engineering patterns only; no wholesale copying or merger of incompatible third-party commercial source.
 
 Copyright TrillionAI Tech. All rights reserved.
