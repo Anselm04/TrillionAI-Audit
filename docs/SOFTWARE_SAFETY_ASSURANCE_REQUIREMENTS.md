@@ -1,0 +1,34 @@
+# Owner-approved software safety, security and regulatory assurance — 2026-12-14
+
+Status: LOCKED REQUIREMENTS / SOURCE RECONCILIATION REQUIRED. This is a public-safe acceptance overlay, not a claim of implementation, certification or legal advice. Preserve existing SEC, FV, LANG, TI and Identity IDs and pinned evidence. Reuse existing implementations; map each SSA item to canonical existing IDs, source paths, tests, exact revision and independent evidence before engineering gaps. No duplicate subsystem, proprietary mechanism disclosure, malware creation, paid infrastructure or live safety-critical deployment authorized. Existing engineering sequence remains unchanged. Critical unresolved hazards or missing applicable evidence block release. Record applicability, rationale, owner, implementation, test/proof scope, assumptions, independent reviewer and residual risk. Status starts UNRECONCILED; never infer absence from inaccessible files. Legal requirements must be checked against current official texts and counsel before release.
+
+## Local acceptance requirements
+
+- SSA-22: Jurisdiction/product/intended-use classification, manufacturer/operator role, exclusions, legal versions and effective dates
+- SSA-23: EU CRA applicability, essential requirements, risk assessment, support period, vulnerability handling, technical file and conformity obligations
+- SSA-24: EU CRA reporting assessment and 24h/72h workflows where applicable; retain awareness time and notification receipts
+- SSA-25: EU Product Liability Directive 2024/2853: software defects, safety expectations, evidence retention, updates and national implementation
+- SSA-26: EU AI Act applicability, risk classification, human oversight, data governance, logging, monitoring and current deadlines
+- SSA-27: NZ Consumer Guarantees Act, Fair Trading Act, Privacy Act, HSWA and relevant criminal law; assess applicability with counsel
+- SSA-28: US federal/state product liability, privacy and sector rules; Civil Cyber-Fraud Initiative only where applicable
+- SSA-29: Sector-specific safety and cybersecurity standards applicability: IEC 61508, IEC 62443, ISO 26262, ISO/SAE 21434, DO-178C/DO-333, IEC 62304, ISO 14971, IEC 81001-5-1
+- SSA-30: NIST SSDF/SP 800-160, ISO/IEC 27001, 42001, 23894; verify editions and mandatory versus voluntary status
+- SSA-31: Hazard register, risk acceptance, safety case, independent review, supplier assurance, technical records and evidence retention
+- SSA-32: Product claims, incident/recall/corrective action, customer notices, insurance and specialist legal review; no misleading certification
+- SSA-33: Release gate: applicable requirements mapped to exact source and independent evidence; unresolved critical hazards block release; documented lawful exceptions only
+
+## Cross-repository ownership
+- TrillionOS-Security: SSA-01–11 — https://github.com/Anselm04/TrillionOS-Security/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionAI-TestLab: SSA-12–21 — https://github.com/Anselm04/TrillionAI-TestLab/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionAI-Audit: SSA-22–33 — https://github.com/Anselm04/TrillionAI-Audit/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionAI-Identity: SSA-34–37 — https://github.com/Anselm04/TrillionAI-Identity/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionAI-Observability: SSA-38–41 — https://github.com/Anselm04/TrillionAI-Observability/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionAI-Ecosystem-Core: SSA-42–48 — https://github.com/Anselm04/TrillionAI-Ecosystem-Core/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+
+## Source references
+- Boyd Multerer interview (2023-11-21): https://www.youtube.com/watch?v=M6X-9o0VhLQ (full transcript reviewed; especially 1:22–2:43, 13:28–18:59, 21:11–22:05).
+- DARPA HACMS linked demonstration: https://www.youtube.com/watch?v=OyqNpn6JpBk (available auto-caption transcript reviewed; demonstrated scope only).
+- seL4 proof scope: https://sel4.systems/Verification/ ; https://docs.sel4.systems/projects/sel4/verified-configurations.html
+- Research leads (further review required): https://www.kry10.com/ ; https://cymanii.org/ ; https://www.youtube.com/@UCIqVY1XFPOPIZ1z2A9TrmMA ; seL4 Munich 2022 and Minneapolis 2023 summit talks; DARPA HACMS and UNSW research. Do not claim complete transcript coverage of these collections.
+- EU CRA: https://eur-lex.europa.eu/eli/reg/2024/2847/oj ; EU PLD: https://eur-lex.europa.eu/eli/dir/2024/2853/oj ; EU AI Act: https://eur-lex.europa.eu/eli/reg/2024/1689/oj (check amendments and national transposition).
+- NZ legislation: https://www.legislation.govt.nz/ ; NIST SSDF: https://csrc.nist.gov/pubs/sp/800/218/final
