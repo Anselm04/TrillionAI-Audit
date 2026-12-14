@@ -66,3 +66,28 @@ LOCKED acceptance refinements SSA-49–78; not new standalone subsystems or veri
 - DARPA formal methods: https://www.darpa.mil/research/research-spotlights/formal-methods ; PROVERS: https://www.darpa.mil/research/programs/pipelined-reasoning-of-verifiers-enabling-robust-systems ; CyPhER Forge: https://www.darpa.mil/events/2026/cypher-forge ; AIxCC results (2025): https://www.darpa.mil/news/2025/aixcc-results
 - ENISA threat landscape 2026 (2025 observation period): https://www.enisa.europa.eu/publications/enisa-threat-landscape-2026
 - NIST agent standards initiative: https://www.nist.gov/news-events/news/2026/02/announcing-ai-agent-standards-initiative-interoperable-and-secure ; OWASP agentic guidance: https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/ ; Canadian guidance: https://www.cyber.gc.ca/en/guidance/careful-adoption-agentic-ai
+
+## Whole-stack assurance and proactive cyber resilience — owner-directed 2026-12-14
+
+LOCKED acceptance refinements SSA-79–102; reconcile with existing SEC/FV/LANG/TI/SSA and product requirements before implementation. These are not verified missing capabilities, not a second architecture and not authorization for production deployment, malware creation, offensive operations or spending. Preserve the existing engineering order, exact revision evidence and TestLab tester-only contract. Apply according to supported hardware, intended use, legal scope and risk; no guarantee of detecting or preventing all attacks. Public-safe requirements only.
+
+- SSA-91 (refines SSA-22–33,49–56): Maintain versioned full-stack asset/trust/dependency and threat-to-control coverage registry; map applicable NIST SP 800-193 and SP 800-160 v2 r1, CISA secure-by-design and sector standards; document exceptions, owners, deadlines and residual risk.
+- SSA-92 (refines SSA-31–33,56): Vanta benchmark refinement: scoped trust centers, auditor collaboration, evidence-backed questionnaires, supplier due diligence, policy and personnel control evidence, framework crosswalks and corrective action; verify claims and confidentiality, no automatic certification.
+- SSA-93 (refines SSA-31–33,56): Resilience assurance cases: essential service objectives, recovery time/data loss limits, common-cause analysis, independent recovery evidence, temporary mitigation expiry, risk acceptance and release gates.
+- SSA-94 (refines SSA-49,56): Continuous defensive intelligence intake with source provenance, applicable asset matching and prioritization by exposure, exploit evidence and safety impact; verify vendor claims; no unsupported attribution or autonomous offensive action.
+
+### Supplement ownership
+- TrillionOS-Security: SSA-79–84 — https://github.com/Anselm04/TrillionOS-Security/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionAI-TestLab: SSA-85–90 — https://github.com/Anselm04/TrillionAI-TestLab/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionAI-Audit: SSA-91–94 — https://github.com/Anselm04/TrillionAI-Audit/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionAI-Identity: SSA-95–96 — https://github.com/Anselm04/TrillionAI-Identity/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionAI-Observability: SSA-97–99 — https://github.com/Anselm04/TrillionAI-Observability/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+- TrillionAI-Ecosystem-Core: SSA-100–102 — https://github.com/Anselm04/TrillionAI-Ecosystem-Core/blob/main/docs/SOFTWARE_SAFETY_ASSURANCE_REQUIREMENTS.md
+
+### References
+- Boyd Multerer interview, 2:11–2:43 and 7:11–7:23: https://www.youtube.com/watch?v=M6X-9o0VhLQ
+- NIST SP 800-160 Vol 2 Rev 1: https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final
+- NIST SP 800-193: https://csrc.nist.gov/pubs/sp/800/193/final
+- NIST 2026 secure hardware workshop report announcement: https://csrc.nist.gov/News/2026/next-generation-secure-hardware-into-standards
+- DARPA formal methods: https://www.darpa.mil/research/research-spotlights/formal-methods
+- Vanta commercial benchmark (feature applicability and current evidence require review): https://www.vanta.com/
