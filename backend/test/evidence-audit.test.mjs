@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {assessControls} from '../src/evidence-audit.mjs';
+test('missing evidence never passes and failure overrides reported pass',()=>{const r=assessControls(['a','b'],[{controlId:'a',artifact:'log',result:'pass'},{controlId:'a',artifact:'error',result:'fail'}]);assert.equal(r[0].status,'FAIL');assert.equal(r[1].status,'UNTESTED');assert.equal(r[0].certified,false);});
+test('reported pass is not independently verified',()=>{const r=assessControls(['a'],[{controlId:'a',artifact:'log',result:'pass'}]);assert.equal(r[0].status,'REPORTED_PASS');assert.equal(r[0].independentlyVerified,false);assert.equal(r[0].evidence[0].digest.length,64);});
